@@ -20,7 +20,7 @@ SOURCE = [
     ".github/ISSUE_TEMPLATE/feature_request.md",
     ".github/pull_request_template.md",
     "README.md",
-    "README.ru.md",
+    "README.en.md",
     "LICENSE",
     "CHANGELOG.md",
     "CODE_OF_CONDUCT.md",

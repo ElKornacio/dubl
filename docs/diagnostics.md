@@ -1,6 +1,6 @@
 # A private diagnostic session
 
-Use this workflow when a tester wants help with a missed match. The [static player](../README.md) needs none of it. A human or an agent with filesystem access to the test host can run the same commands. There is no cloud service, agent SDK or remote shell in the player.
+Use this workflow when a tester wants help with a missed match. The [static player](../README.en.md) needs none of it. A human or an agent with filesystem access to the test host can run the same commands. There is no cloud service, agent SDK or remote shell in the player.
 
 ## 1. Pair one trusted tester
 

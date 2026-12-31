@@ -1,6 +1,6 @@
 # Working with Dubl
 
-Dubl matches a local alternate soundtrack to sound picked up by a phone. It needs only the alternate mix. The [English](README.md) and [Russian](README.ru.md) guides cover user controls and media preparation. Answer in the user's language. The player UI is currently Russian.
+Dubl matches a local alternate soundtrack to sound picked up by a phone. It needs only the alternate mix. The [Russian](README.md) and [English](README.en.md) guides cover user controls and media preparation. Answer in the user's language. The player UI is currently Russian.
 
 ## Choose the smallest setup that meets the request
 
