@@ -10,15 +10,29 @@ The player runs locally in a browser. No account, original-language file, hosted
 
 ## Run in a minute
 
-From a source checkout with Python 3.10+ run
+You need Git and Python 3.10+ on the computer. Run these commands from a folder where you want to keep Dubl.
 
 ```sh
+git clone https://github.com/ElKornacio/dubl.git
+cd dubl
 python3 serve.py
 ```
 
-Open [127.0.0.1:8000](http://127.0.0.1:8000/). The repository includes a compiled WebAssembly engine. Running the player requires no npm install.
+Without Git, [download the source ZIP](https://github.com/ElKornacio/dubl/archive/refs/heads/main.zip), extract it and run only the last command from the folder containing `serve.py`. The WebAssembly engine is included. Python alone can serve the player.
 
-For static hosting, copy **only the contents of `web/`** or unpack the web ZIP into an HTTPS directory. Keep the trailing slash on the URL. Serve `.wasm` as `application/wasm` and let the browser revalidate `sw.js`. To try static hosting locally run
+Open [127.0.0.1:8000](http://127.0.0.1:8000/) on **the same computer**. Keep the terminal open. Press Ctrl+C to stop. If the port is busy, use `python3 serve.py --port 8080` and open [127.0.0.1:8080](http://127.0.0.1:8080/).
+
+## Deploy to a phone
+
+Use a trusted HTTPS host. The loopback URL above only works on the computer running the server. Copy **only the contents of `web/`** to the host, or create a static ZIP from the project root with Python 3.10+.
+
+```sh
+python3 tools/package.py
+```
+
+Extract **`dist/dubl-0.1.0-web.zip`** into a clean directory on the host. Only the archive ending in `-web.zip` is intended for hosting. Open the directory URL with a trailing slash on your phone. Check that `index.html` is at that URL, `.wasm` is served as `application/wasm`, and the browser can revalidate `sw.js`. No Python process is needed on the static host.
+
+To preview the static files on the computer, stop the previous server and run
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1 --directory web

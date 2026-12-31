@@ -38,7 +38,7 @@ Use [local replay](docs/diagnostics.md) to compare the base and recovery tracker
 ## Release checklist
 
 1. Review dependency changes, regenerate the WASM with `npm run build`, and check the licenses and source links in `web/licenses.txt` against `cargo tree --locked --target wasm32-unknown-unknown`.
-2. Update the version in `Cargo.toml`, `Cargo.lock`, `package.json`, `web/diagnostics.js` and the changelog. Increment the numeric build in `web/sw.js` and every matching asset query in the web files. Test an upgrade with cached media. Change the index version only for incompatible index formats.
+2. Update the version in `Cargo.toml`, `Cargo.lock`, `package.json`, `package-lock.json`, `web/diagnostics.js`, both README archive examples and the changelog. Increment the numeric build in `web/sw.js` and every matching asset query in the web files. Test an upgrade with cached media. Change the index version only for incompatible index formats.
 3. The Git ignore rules admit only recognized project paths. Check `git status --ignored` for new work and update `.gitignore` as needed. Update the static allowlist in `serve.py`, the service worker precache and the source list in `tools/package.py` when adding files. Run the commands above and inspect both ZIPs in `dist/` before distribution. Verify with `cd dist && shasum -a 256 -c SHA256SUMS`. Digests check integrity. They do not authenticate the distributor.
 4. For a public repository, enable private vulnerability reporting and review repository permissions. Upload only the reviewed archives and checksums. Never publish a working tree containing local test data.
 

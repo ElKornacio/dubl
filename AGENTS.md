@@ -13,8 +13,10 @@ Dubl matches a local alternate soundtrack to sound picked up by a phone. It need
 
 ## Deploy for a user
 
+For a clean install, run `git clone https://github.com/ElKornacio/dubl.git` and `cd dubl`. If the user already has the source, start in the directory containing `serve.py`. The prebuilt player and ZIP packager need only Python 3.10+. Save the output of `git rev-parse --short HEAD` when comparing deployments from Git.
+
 1. Identify the intended device and existing hosting setup. Keep a local preview local. Publish externally only when requested. Reuse the user's hosting and access controls. A phone cannot reach the computer via the phone's own loopback address.
-2. To build the static archive from source, run `python3 tools/package.py` and use only `dist/dubl-*-web.zip`. The checked-in WASM is ready. Verify the digest in `dist/SHA256SUMS`. Unpack the web ZIP into a clean static directory with a trailing slash on its URL. Never serve the source tree, private files or diagnostic storage.
+2. To build the static archive from source, run `python3 tools/package.py` and use only the newly generated `dist/dubl-*-web.zip`. Verify the archives with `(cd dist && shasum -a 256 -c SHA256SUMS)` or `(cd dist && sha256sum -c SHA256SUMS)`. Unpack the web ZIP into a clean static directory with a trailing slash on its URL. Never serve the source tree, private files or diagnostic storage.
 3. Use a secure origin. Verify the index, JS modules, service worker and WASM are served as their actual types. Check that `dubl.wasm` returns `application/wasm`, not an HTML fallback. Allow revalidation of `sw.js`. If a Content Security Policy is already present, compare it with `serve.py` before adjusting it.
 4. Keep the same origin and directory on updates. Preserve IndexedDB and the media. Stage the complete bundle, keep a rollback copy, and let the user apply updates between sessions. Do not interrupt playback or clear browser storage to fix a stale shell.
 5. Verify in a fresh browser profile. Import a synthetic track and optional timed captions, wait for **Доступно офлайн**, reload offline and check both still work. Confirm there are no requests to `diag/` before opt-in. Test reset with disposable data. Report the URL, version, tested devices, remaining gaps and how to stop any service you started.
