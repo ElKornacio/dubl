@@ -6,7 +6,7 @@
 
 **Watch on the big screen. Listen in your language.** Load a dub, put on headphones and tap **Слушать зал** (Listen to the room). Dubl recognizes a door slam, rainfall or music shared by both mixes, even when the dialogue is completely different. Join halfway through a film with just your alternate track.
 
-- **Sync within tens of milliseconds.** In a [synthetic replay](#how-we-measured-accuracy), 198 of 208 position estimates were within 40 ms of the known film position.
+- **Sync within tens of milliseconds.** In a [cinema field test](#how-we-measured-accuracy) on an iPhone, the median gap between playback and Dubl’s estimated film position was **20 ms** when a match was available. In a synthetic replay, 198 of 208 position estimates were within 40 ms of the known film position.
 - **Designed to save battery.** Once locked, Dubl checks just a few seconds around the predicted position. It brings back the expensive searches when a match becomes uncertain.
 - **Works in airplane mode.** Matching runs on your phone. Once the track and captions are ready offline, you can disconnect.
 
@@ -108,7 +108,11 @@ For stereo AAC you can replace `-c:a aac -ac 2 -b:a 192k` with `-c:a copy` to av
 
 ## How we measured accuracy
 
-Our [58-second synthetic test](tests/fixtures.mjs) combines different speech-like signals with shared background sounds, echo, noise and three deliberate timing jumps. The [tracker](web/engine.js) found its first match after **2.9 seconds**. Of 208 position estimates, 198 were within **40 ms** of the known position. Immediately after jumps, the error briefly reached 4.2 seconds.
+**Cinema field test.** During one screening, we logged 2,013 distinct timing measurements on an iPhone running successive development builds. The absolute gap between the player and its estimated target had a median of **20 ms** and a 90th percentile of 308 ms. The app could report this gap only when it recognized the scene. We didn’t measure when sound reached the headphones.
+
+**Replay of cinema recordings.** We also ran the current engine on six clips from that screening, starting each at its first confirmed match. Across 423 checkpoints, including free playback, the median absolute error was **33 ms** and the 90th percentile was 359 ms. We estimated reference positions from the recordings. We had no independent projector timestamps.
+
+**Synthetic replay.** Our [58-second test](tests/fixtures.mjs) combines different speech-like signals with shared background sounds, echo, noise and three deliberate timing jumps. The [tracker](web/engine.js) found its first match after **2.9 seconds**. Of 208 position estimates, 198 were within **40 ms** of the known position. Immediately after jumps, the error briefly reached 4.2 seconds.
 
 This measures the tracker's position estimates. Periods without a match are excluded, with the longest gap lasting 11.6 seconds. Headphone latency and battery consumption were outside the scope of this test.
 
