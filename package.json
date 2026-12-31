@@ -1,0 +1,22 @@
+{
+  "name": "dubl",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "./build.sh",
+    "start": "python3 serve.py",
+    "lint": "oxlint --deny-warnings web tests tools && prettier --check 'web/*.{js,css,html}' 'tests/*.mjs' 'tools/*.mjs' package.json && ruff check --isolated serve.py diagnose.py tools tests && ruff format --isolated --check serve.py diagnose.py tools tests && cargo fmt --check && cargo clippy --locked --target wasm32-unknown-unknown -- -D warnings",
+    "test": "node tests/run.mjs && python3 -m unittest discover -s tests -p 'test_*.py'",
+    "test:long": "node tests/long.mjs && LENGTH=9000 node tests/test.mjs long.m4a",
+    "package": "python3 tools/package.py"
+  },
+  "devDependencies": {
+    "oxlint": "1.100.0",
+    "prettier": "3.5.3"
+  }
+}

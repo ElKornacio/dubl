@@ -1,0 +1,17 @@
+[package]
+name = "dubl"
+version = "0.1.0"
+license = "MIT"
+publish = false
+description = "Local audio alignment engine for the Dubl web player"
+edition = "2021"
+[lib]
+crate-type = ["cdylib","rlib"]
+
+[dependencies]
+symphonia = { version = "0.5.4", default-features = false, features = ["aac","isomp4","mp3","wav","pcm","flac","alac"] }
+[profile.release]
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true

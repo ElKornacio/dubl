@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0c0d10" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <title>Дубль · Кино на своём языке</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon.svg" />
+    <link rel="apple-touch-icon" href="./icon-180.png" />
+    <link rel="stylesheet" href="./style.css?v=2" />
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="sound" viewBox="0 0 24 24">
+        <path d="M3 10v4m4.5-9v14M12 2v20m4.5-15v10M21 9v6" />
+      </symbol>
+      <symbol id="cc" viewBox="0 0 24 24">
+        <rect x="2" y="4" width="20" height="16" rx="3" />
+        <path d="M6 11h3m4 0h5M6 15h6m4 0h2" />
+      </symbol>
+      <symbol id="add" viewBox="0 0 24 24">
+        <path d="M5 12h14M12 5v14" />
+      </symbol>
+      <symbol id="mic" viewBox="0 0 24 24">
+        <rect x="9" y="2" width="6" height="13" rx="3" />
+        <path d="M5 11a7 7 0 0 0 14 0m-7 7v4m-3 0h6" />
+      </symbol>
+      <symbol id="change" viewBox="0 0 24 24">
+        <path d="M4 8h16l-4-4M20 16H4l4 4" />
+      </symbol>
+      <symbol id="close" viewBox="0 0 24 24">
+        <path d="M6 6l12 12M18 6 6 18" />
+      </symbol>
+      <symbol id="pause" viewBox="0 0 24 24">
+        <path stroke-width="4" d="M8 5v14m8-14v14" />
+      </symbol>
+      <symbol id="play" viewBox="0 0 24 24">
+        <path d="m6 4 14 8-14 8z" fill="currentColor" />
+      </symbol>
+      <symbol id="moon" viewBox="0 0 24 24">
+        <path d="M21 14A9 9 0 0 1 10 3a9.1 9.1 0 1 0 11 11z" />
+      </symbol>
+    </svg>
+    <main>
+      <header>
+        <div class="logo">
+          <img alt="" src="icon.svg" width="36" height="36" />Дубль
+        </div>
+        <button id="diagIcon">Диагностика</button>
+        <button class="round" id="help" aria-label="Как это работает">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M8.5 8a3.5 3.5 0 1 1 5 3.2c-1.2.7-1.5 1.2-1.5 2.8m0 4v.1"
+            />
+          </svg>
+        </button>
+      </header>
+      <section id="hero">
+        <canvas aria-hidden="true" id="art"></canvas>
+        <div class="badge"><i></i><span id="mode">Перед сеансом</span></div>
+        <h1 id="title">Кино на своём языке</h1>
+        <p id="hint" role="status">
+          Добавь дорожку на своём языке. В зале телефон найдёт нужный момент по
+          звуку фильма.
+        </p>
+      </section>
+      <section id="display" hidden>
+        <div id="caption" dir="auto"></div>
+        <div class="time">
+          <span id="current">00:00:00</span><span id="length"></span>
+        </div>
+        <input
+          id="seek"
+          type="range"
+          min="0"
+          max="1"
+          step="0.05"
+          value="0"
+          aria-label="Позиция в дорожке"
+        />
+      </section>
+      <section class="files">
+        <button class="row" id="choose">
+          <span class="pic"
+            ><svg><use href="#sound" /></svg></span
+          ><span class="label"
+            ><strong id="name">Аудиодорожка</strong
+            ><small id="meta">M4A, MP3, WAV или FLAC</small></span
+          >
+          <svg><use id="fileIcon" href="#add" /></svg>
+        </button>
+        <div class="subRow">
+          <button class="row" id="chooseSub">
+            <span class="pic"
+              ><svg><use href="#cc" /></svg></span
+            ><span class="label"
+              ><strong id="sub">Субтитры</strong
+              ><small id="subMeta">SRT или VTT · по желанию</small></span
+            >
+            <svg><use id="subIcon" href="#add" /></svg>
+          </button>
+          <button id="removeSub" aria-label="Убрать субтитры" hidden>
+            <svg><use href="#close" /></svg>
+          </button>
+        </div>
+      </section>
+      <input
+        type="file"
+        id="audioFile"
+        accept=".mp3,.m4a,.mp4,.wav,.flac,audio/*"
+        hidden
+      />
+      <input type="file" id="subFile" hidden />
+      <audio id="audio" preload="metadata" playsinline></audio>
+      <div id="notice" role="alert" hidden></div>
+      <section class="controls">
+        <button id="primary">
+          <svg><use id="actionIcon" href="#mic" /></svg
+          ><span id="action">Добавить дорожку</span>
+        </button>
+        <div id="buttons" hidden>
+          <button id="playPause" class="round" aria-label="Воспроизвести">
+            <svg><use id="playIcon" href="#play" /></svg>
+          </button>
+          <div id="adjust">
+            <button id="back" aria-label="На 10 мс позже">−10</button
+            ><button id="offset" aria-label="Сбросить сдвиг">0 мс</button
+            ><button id="forward" aria-label="На 10 мс раньше">+10</button>
+          </div>
+          <button id="night" class="round" aria-label="Режим кинозала">
+            <svg><use href="#moon" /></svg>
+          </button>
+        </div>
+      </section>
+      <button id="apply" hidden>Применить обновление</button>
+      <footer>
+        <span id="offline">Файлы остаются на устройстве</span
+        ><button id="clear" hidden>Убрать</button>
+      </footer>
+    </main>
+    <button id="curtain" hidden aria-label="Выйти из режима кинозала">
+      <span id="nightRec" hidden>● Буфер 120 с</span>
+      <span id="nightText" dir="auto"></span
+      ><small>Коснись экрана, чтобы вернуться</small><i></i>
+    </button>
+    <div id="clipAlert" hidden role="status"></div>
+    <dialog id="diagnostics">
+      <form method="dialog">
+        <button class="round" aria-label="Закрыть">
+          <svg><use href="#close" /></svg>
+        </button>
+      </form>
+      <h2>Диагностика</h2>
+      <p><span id="linkState"></span> · Сеанс <span id="diagId"></span></p>
+      <p id="liveData"></p>
+      <p>
+        По умолчанию данные остаются на устройстве. Для связи с вашим сервером
+        введите код из его терминала. Он действует только в этой вкладке до
+        перезагрузки.
+      </p>
+      <label for="accessCode">Код диагностики</label>
+      <input
+        id="accessCode"
+        type="password"
+        autocapitalize="none"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="Код сервера"
+      />
+      <label
+        ><input id="sendStats" type="checkbox" autocomplete="off" />Отправлять
+        показатели</label
+      >
+      <p>
+        Версия, платформа, параметры звука, размер и длительность дорожки,
+        позиция, скорость, совпадения и ошибки. Без аудиофайла и субтитров.
+      </p>
+      <label
+        ><input
+          id="allowClip"
+          type="checkbox"
+          autocomplete="off"
+          disabled
+        />Разрешить запросы звука</label
+      >
+      <p>
+        Если сервер поддерживает эту функцию, он сможет разово запросить до 120
+        секунд звука микрофона. Передача произойдёт автоматически. Могут быть
+        слышны люди рядом. Включайте только с их согласия.
+      </p>
+      <p id="ringState"></p>
+      <button id="freeze" hidden>Зафиксировать фрагмент</button>
+      <p id="clipStatus"></p>
+      <p id="savedClips"></p>
+      <button id="deleteClips" hidden>Очистить записи вкладки</button>
+      <p>
+        До шести записей хранятся в памяти вкладки до суток. Перезагрузка или
+        отключение доступа их удаляет. Уже переданные данные остаются на
+        сервере.
+      </p>
+      <button id="resetData">Сбросить данные сеанса</button>
+      <p>Аудиодорожка, субтитры и индексы останутся на устройстве.</p>
+      <div id="diagFooter">
+        <span id="build"></span
+        ><button id="update">Проверить обновления</button>
+      </div>
+      <button id="applyInDialog" hidden>Обновить сейчас</button>
+    </dialog>
+    <dialog id="resetDialog" aria-labelledby="resetTitle">
+      <h2 id="resetTitle">Сбросить данные сеанса?</h2>
+      <p>
+        Воспроизведение остановится. Позиция, сдвиг звука и записи этой вкладки
+        будут удалены.
+      </p>
+      <p>Отправка диагностики и звука отключится.</p>
+      <p>Дорожка, субтитры, индексы и данные на сервере сохранятся.</p>
+      <div class="resetActions">
+        <button id="cancelReset" autofocus>Отмена</button>
+        <button id="confirmReset">Сбросить</button>
+      </div>
+    </dialog>
+    <dialog id="guide">
+      <form method="dialog">
+        <button class="round" aria-label="Закрыть">
+          <svg><use href="#close" /></svg>
+        </button>
+      </form>
+      <h2>Перед показом</h2>
+      <p>
+        Загрузи аудиодорожку с диалогами и звуками фильма. Нужен общий фон с
+        оригиналом. Версии фильма с принципиально разным монтажом могут
+        расходиться. Субтитры должны совпадать с этой дорожкой по времени.
+      </p>
+      <p>
+        Дождись подготовки. Для офлайн-доступа добавь сайт на экран «Домой» и
+        загрузи файлы уже там. Проверь запуск в авиарежиме перед выходом.
+      </p>
+      <h2>В кинотеатре</h2>
+      <p>
+        Подключи наушники, проверь громкость. Нажми «Слушать зал» и разреши
+        микрофон. Оставь микрофон открытым. Экран не блокируй, лучше нажми на
+        луну.
+      </p>
+      <p>
+        Во время диалогов Дубль продолжит играть с обычной скоростью. Если звук
+        отстаёт, нажми «+10», если спешит — «−10». Каждое нажатие сдвигает звук
+        и субтитры на 10 мс. При быстрой перезагрузке вкладки поправка может
+        восстановиться вместе с позицией. Нажми на число в центре для сброса.
+        Перемотка и пауза отключают микрофон. Для ручного воспроизведения нажми
+        ▶.
+      </p>
+      <p>
+        Не слышно фоновых звуков? Подожди музыку или шумы. Для повторного поиска
+        останови микрофон и запусти его снова.
+      </p>
+      <p id="details"></p>
+      <a href="./licenses.txt">Библиотеки и лицензии</a>
+    </dialog>
+    <script type="module" src="./app.js?v=2"></script>
+  </body>
+</html>
