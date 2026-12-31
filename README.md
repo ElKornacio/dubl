@@ -2,11 +2,58 @@
 
 [Русский](README.ru.md) · [For agents](AGENTS.md) · [Diagnostics & replay](docs/diagnostics.md) · [Build & contribute](CONTRIBUTING.md) · [Security](SECURITY.md)
 
-<img src="docs/player.jpg" width="225" align="right" alt="Dubl on a phone with audio and subtitle pickers">
+<img src="docs/player.jpg" width="225" align="right" alt="Dubl in sync with a film, with a +40 ms headphone adjustment below the Stop button">
 
-**Listen to a different language track in sync with a film playing nearby.** Dubl uses the phone microphone to find sounds shared by the room and your track. Plug in headphones and it follows the film. Optional subtitles follow the same clock.
+**Watch on the big screen. Listen in your language.** Load a dub, put on headphones and tap **Слушать зал** (Listen to the room). Dubl recognizes a door slam, rainfall or music shared by both mixes, even when the dialogue is completely different. Join halfway through a film with just your alternate track.
 
-The player runs locally in a browser. No account, original-language file, hosted matching service or API key is required. You provide the media. The interface is in Russian. Matching works across languages when both mixes share sounds.
+- **Sync within tens of milliseconds.** In a [synthetic replay](#how-we-measured-accuracy), 198 of 208 position estimates were within 40 ms of the known film position.
+- **Designed to save battery.** Once locked, Dubl checks just a few seconds around the predicted position. It brings back the expensive searches when a match becomes uncertain.
+- **Works in airplane mode.** Matching runs on your phone. Once the track and captions are ready offline, you can disconnect.
+
+[Using the player](#using-the-player) · [Bluetooth timing](#headphone-delay) · [Getting a track](#where-to-get-a-track) · [Setup](#run-in-a-minute)
+
+<br clear="right">
+
+## How sync works
+
+Dubl starts by searching the whole track. Once it knows the scene, it switches to fast local checks. AudioWorklet supplies short microphone blocks to a [Rust and WebAssembly engine](src/) running on the device.
+
+- **Position prediction** uses the last confirmed match and the film's playback rate to predict where to look next.
+- **Fast local tracking** checks the latest 1.12 seconds of sound every 200 ms within ±5 seconds of that prediction.
+- **Longer local checks** compare 3.2 seconds of sound to distinguish a weak match from chance.
+- **Adaptive search** tries seven speeds from 0.91× to 1.09× and expands the search radius up to ±12 seconds.
+- **Fine spectral matching** decodes a small section again and checks five seconds of spectral detail within ±8 seconds.
+- **Global fingerprint search** uses pairs of spectral peaks to shortlist scenes across the film, then verifies the best candidates.
+- **Weak-match consensus** can connect isolated sounds up to 65 seconds apart when starting during dialogue.
+- **Fallback scan** compares 64-bit signatures of changes in sound across the whole track at seven speeds.
+
+During silence or long dialogue, **Свободный ход** (Free playback) keeps the track playing at 1×. Once shared sounds return, the [player](web/transport.js) gently adjusts playback speed. A hard seek requires a confirmed discrepancy greater than three seconds.
+
+## Using the player
+
+The controls are in Russian. The labels below match the screen.
+
+1. **Prepare your phone.** Open the [HTTPS deployment](#deploy-to-a-phone). For offline use, add the site to your home screen and open it from there before selecting files.
+2. **Tap Добавить дорожку** (Add track) and choose an M4A, MP3, WAV or FLAC file supported by your browser. Use a full mix with music and effects from the same cut of the film. Wait for indexing.
+3. **Tap Субтитры** (Subtitles) to add an optional SRT or WebVTT file timed to the dub. Wait for **Доступно офлайн** (Available offline) and test a reload in airplane mode. Keep a backup in case your browser evicts its data.
+4. **Connect headphones**, check the volume, tap **Слушать зал** and allow microphone access. Dubl starts playback automatically when **Синхронно** (In sync) appears. You can start listening at any point in the film.
+5. **Tap the moon** to dim the screen and keep captions visible. Tap the screen to bring the controls back. Keep the tab visible and the phone unlocked so the OS can keep the microphone active.
+
+**▶** plays the track manually, useful for checking volume. **Остановить** (Stop), pause and seeking turn off the microphone. Tap **Слушать зал** again to resume automatic sync.
+
+### Headphone delay
+
+Look for **−10 · 0 мс · +10** below the main button. The middle number is your fixed timing adjustment in milliseconds. Bluetooth headphones can introduce a small delay even when the scene is correctly identified. Dubl uses the browser's output latency estimate when available. You can adjust any remaining difference while listening.
+
+| What you hear | What to tap |
+| --- | --- |
+| A door slams in the room first, then in your headphones | **+10** plays the track 10 ms earlier |
+| You hear the slam in your headphones first | **−10** plays the track 10 ms later |
+| You want to clear the adjustment | Tap the middle number to return to **0 мс** |
+
+If the sound is consistently about 40 ms late, tap **+10 four times**. The display will read **+40 мс**, as in the screenshot. Captions move with the audio. Check several sharp sounds shared by both mixes. If the delay changes from scene to scene, let Dubl find the next match before adjusting.
+
+Use media you have permission to use and respect venue rules.
 
 ## Run in a minute
 
@@ -38,8 +85,6 @@ To preview the static files on the computer, stop the previous server and run
 python3 -m http.server 8000 --bind 127.0.0.1 --directory web
 ```
 
-<br clear="right">
-
 ## Where to get a track
 
 - Start with a separate dub supplied by a filmmaker, distributor or localization studio, a mix you made yourself, or a multilingual video file you have permission to export from. If the publisher offers downloads, look for **full mix** and the same cut, opening logos and frame rate as the screening. A music-only soundtrack album or isolated dialogue is a poor match.
@@ -61,23 +106,37 @@ For stereo AAC you can replace `-c:a aac -ac 2 -b:a 192k` with `-c:a copy` to av
 
 **No movie handy?** With Node.js and FFmpeg run `node tests/fixtures.mjs`. Import `tests/tmp/dub.m4a` and play `tests/tmp/hall.wav` on another device. The generated test starts around 00:32 in the dub.
 
-## Try a screening
+## How we measured accuracy
 
-1. On a phone use **HTTPS**. Loopback on a laptop works for development. Opening an HTML file or using a plain HTTP LAN address will not give the phone the required browser features.
-2. Choose **Добавить дорожку** and load an M4A, MP3, WAV or FLAC file supported by your browser. Add an optional SRT or WebVTT file timed to that track. Wait for indexing. No film or dub is bundled.
-3. For offline use, install to the home screen first, import there, wait for **Доступно офлайн** and test a reload in airplane mode. Keep a separate copy of the media. Browsers can evict site storage.
-4. Start the film on another device. Connect headphones, select **Слушать зал** and allow microphone access. Keep the tab visible and the screen unlocked. The moon dims the display. Mobile operating systems can suspend background capture.
-5. If the headphones sound late, tap **+10** to play 10 ms earlier. **−10** plays later. Tap the value to reset. Pause or seek to stop listening. ▶ plays manually.
+Our [58-second synthetic test](tests/fixtures.mjs) combines different speech-like signals with shared background sounds, echo, noise and three deliberate timing jumps. The [tracker](web/engine.js) found its first match after **2.9 seconds**. Of 208 position estimates, 198 were within **40 ms** of the known position. Immediately after jumps, the error briefly reached 4.2 seconds.
 
-Use media you have permission to use and respect venue rules. A voice-only dub, long silent sections, different cuts and unrelated background sounds can prevent a reliable match. If timing drifts, wait for shared effects or restart listening at a recognizable scene.
+This measures the tracker's position estimates. Periods without a match are excluded, with the longest gap lasting 11.6 seconds. Headphone latency and battery consumption were outside the scope of this test.
 
-## How it works
+<details>
+<summary>Reproduce with Node.js 22+, FFmpeg, ffprobe and Python 3.10+</summary>
 
-- A worker uses Rust and [Symphonia](https://github.com/pdeljanov/Symphonia) in WebAssembly to decode your track and build a searchable acoustic index. AudioWorklet supplies short microphone blocks.
-- The tracker searches the whole index, checks competing matches and follows nearby positions and rates. During weak dialogue it coasts. A second pass can decode a small region of the track and check finer spectral detail against repeated observations.
-- Playback steers speed for small corrections. A hard timing correction needs a consistent discrepancy greater than three seconds. Captions use the adjusted playback position.
+Run from the project root. Results can vary slightly by codec version.
 
-See [the tracker](web/engine.js), [signal processing](src/), [playback policy](web/transport.js) and [test scenarios](tests/).
+```sh
+node tests/fixtures.mjs
+node tools/replay.mjs tests/tmp/hall.wav tests/tmp/dub.m4a --json > tests/tmp/replay.jsonl
+python3 - <<'PY'
+import json
+from pathlib import Path
+
+rows = map(json.loads, Path("tests/tmp/replay.jsonl").read_text().splitlines())
+errors = []
+for row in rows:
+    if row["type"] == "match":
+        t = row["t"]
+        offset = 32 if t < 10 else 33.4 if t < 34 else 29.2 if t < 46 else 31.2
+        errors.append(1000 * abs(row["position"] - (t + offset)))
+print(sum(e <= 40 for e in errors), "/", len(errors), "within 40 ms")
+print("Max error (ms)", round(max(errors)))
+PY
+```
+
+</details>
 
 ## Data and diagnostics
 
